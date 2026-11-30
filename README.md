@@ -1,52 +1,70 @@
- # FirefightersFatalities1990-2021
-  The U.S. Fire Administration diligently monitors and compiles data regarding the causes of on-duty firefighter fatalities within the United States. They undertake an annual comprehensive analysis to pinpoint specific challenges, enabling them to strategically channel their efforts towards saving lives
-The U.S. Fire Administration diligently monitors and compiles data regarding the causes of on-duty firefighter fatalities within the United States. They undertake an annual comprehensive analysis to pinpoint specific challenges, enabling them to strategically channel their efforts towards devising effective solutions aimed at diminishing firefighter fatalities in the years to come. This invaluable data also serves as a yardstick to gauge the efficacy of programs geared towards enhancing firefighter health and safety.
+# Why do U.S. firefighters die on duty? (1990–2021)
 
-**Source** :This data was sourced from https://apps.usfa.fema.gov/firefighter-fatalities/
+An analysis of **3,642 on-duty firefighter deaths** recorded by the U.S. Fire Administration (USFA) from 1990 to 2021. The aim is to find which risks are largest and most preventable, and how they differ between volunteer and career firefighters.
 
-**Data Extraction for US Fire Administration (USFA) Dataset**
+➡️ **[Read the analysis notebook](fire-fighter-fatalities-in-usa-1990-2021.ipynb)**
 
-**Objective:** To extract information on fire fighter fatalities  reported by the USFA dataset between the years 1990-2021.
+![Deaths per year](figures/deaths_per_year.png)
 
-Data Source Identification: The data source is the USFA's annual fire incident report from the year 1990-2021, available in CSV format.
+## Key findings
 
-Variables and data dictionary
-Year: The year in which the firefighter fatality occurred.
+| | |
+|---|---|
+| **The heart, not the fire** | Heart attacks and other cardiovascular events cause **40%** of deaths. Burns and asphyxiation together cause **13%**. "Stress/overexertion" is the leading cause at 43%. |
+| **Slow decline** | Excluding 2001, deaths averaged ~100 a year in the 1990s and ~90 in the 2010s (−11%). COVID-19 added **99 deaths** in 2020–21. |
+| **Volunteers vs. career** | Stress/overexertion causes 54% of volunteer deaths vs. 41% of career deaths. Volunteers die more often in vehicle crashes, and 8.3% die driving their own car to or from a call (vs. 1.7% of career firefighters). Career firefighters die more often caught or trapped (16% vs. 6%) or from exposure. |
+| **An ageing volunteer workforce** | The median age at death for volunteers rose from about 43 to nearly 60 over the period, while career firefighters stayed in the mid-40s. |
+| **Beyond the fireground** | 41% of deaths happen on the scene of a fire. The rest occur while responding, training, on other duties, or after an incident. |
 
-Incident Date: The date when the fatal incident took place.
+<p>
+<img src="figures/causes.png" width="49%" alt="Cause of fatal injury">
+<img src="figures/volunteer_vs_career.png" width="49%" alt="Cause by volunteer vs career">
+</p>
 
-Incident Type: The type of incident (e.g., structure fire, wildland fire, medical emergency) that led to the firefighter's fatality.
+![Median age at death](figures/age_trend.png)
 
-Location: The location or address of the incident, including city, state, and potentially more specific details like the building or area.
+### What this suggests
 
-Cause of Fatality: The primary cause or reasons for the firefighter's fatality (e.g., burns, smoke inhalation, trauma).
+The interventions with the most leverage are **cardiac health**, through medical screening (NFPA 1582) and fitness programmes, and **vehicle safety**: seat belts, response-speed policies, and guidance for volunteers driving their own vehicles. These matter most for volunteer departments, which serve most U.S. communities and often have the fewest resources.
 
-Initial summary : A brief description of the incident circumstances or details.
+## Method
 
-Fire Department: The name or identification of the fire department or agency to which the firefighter belonged.
+1. **Data:** downloaded from the USFA [Firefighter Fatalities database](https://apps.usfa.fema.gov/firefighter-fatalities/) (public CSV export).
+2. **Cleaning ([`scripts/prepare_data.py`](scripts/prepare_data.py)):** repairs malformed quoting in the export, parses dates, keeps deaths dated 1990–2021, and groups wildland and part-time classifications.
+3. **De-identification:** names, department addresses, memorial-fund details, and free-text narratives are dropped. The analysis needs none of them, and the narratives often name the deceased.
+4. **Analysis ([notebook](fire-fighter-fatalities-in-usa-1990-2021.ipynb)):** descriptive statistics and charts. The volunteer-vs-career comparison excludes the 9/11 World Trade Center collapse (346 deaths from one incident), which would otherwise make "Collapse" look like the leading career cause.
 
-Age: The age of the firefighter at the time of the fatality.
+## Reproduce
 
-Gender: The gender of the firefighter (male or female).
+```bash
+pip install -r requirements.txt
+# optional: refresh the data from the USFA export
+python scripts/prepare_data.py path/to/usfa_export.csv
+jupyter nbconvert --to notebook --execute --inplace fire-fighter-fatalities-in-usa-1990-2021.ipynb
+```
 
-Training: Information about the firefighter's training and qualifications (e.g, volunteer, career fire fighter etc)
+`scripts/build_notebook.py` regenerates the notebook from source.
 
-Equipment/Personal Protective Gear: Details about the equipment and personal protective gear worn or used by the firefighter during the incident.
+## Limitations
 
-Property type: Property where fatality happened 
+- **Counts, not rates.** The USFA does not publish annual workforce size alongside fatalities, so a change in deaths may partly reflect a change in the number of firefighters.
+- **Inclusion criteria matter.** The USFA counts some deaths that happen hours after duty (for example, heart attacks within 24 hours), which shapes the cardiac totals.
+- Recent records are marked provisional by the USFA and may change.
 
-Injury Details: Specifics about the firefighter's injuries
-Contributing Factors: Factors that contributed to the fatality, such as weather conditions, equipment failure, or tactical decisions.
-#
+## Next steps
 
+- Join with NFPA workforce estimates to compute death *rates* for volunteers vs. career firefighters
+- State-level analysis normalised by population or number of departments
+- Text analysis of the incident narratives (kept out of this repo because they name people) to find contributing factors
 
-Please note that the availability of these columns and their specific names can vary.  Refer to the dataset's documentation or metadata to understand the column names and their meanings accurately.
-Data set variables :
-Initial summary	First name	Last name	Middle name	Age	Rank	Classification	Incident date	Date of death	Cause of fatal injury	Nature of fatal injury	Activity	Emergency	Duty	Property type	Memorial fund info	Dept name	Dept Address 1	Dept Address 2	Dept City	Dept state	Dept ZIP code
-![image](https://github.com/Jaellynda/FirefightersFatalities1990-2021/assets/101296234/f1e3f5e1-a8fe-4e18-9553-10d465da7559)
+## Data dictionary
 
-<img width="1055" alt="Screen Shot 2023-09-27 at 4 28 15 PM" src="https://github.com/Jaellynda/FirefightersFatalities1990-2021/assets/101296234/d4253464-d8c8-4784-9685-4d46ce90e468">
-
-
-
-
+| Column | Meaning |
+|---|---|
+| `age`, `rank` | Age at death and rank |
+| `classification` / `classification_group` | Volunteer, Career, Wildland, Part-Time/Paid-on-Call, Industrial |
+| `incident_date`, `date_of_death`, `year` | When the injury occurred and when death occurred |
+| `cause` | What happened (e.g. Stress/Overexertion, Struck By, Caught or Trapped) |
+| `nature` | Medical result (e.g. Cardiovascular Event/Heart Attack, Trauma, Asphyxiation) |
+| `activity`, `duty`, `emergency` | What the firefighter was doing and whether it was an emergency |
+| `property_type`, `state` | Where the incident happened and the department's state |
